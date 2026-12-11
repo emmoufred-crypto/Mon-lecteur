@@ -1,0 +1,32 @@
+name: Fabriquer APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Créer le projet
+        run: |
+          flutter create --platforms=android mon_lecteur
+          cp main.dart mon_lecteur/lib/main.dart
+          rm -rf mon_lecteur/test
+      - name: Construire l'APK
+        working-directory: mon_lecteur
+        run: |
+          flutter pub add media_kit media_kit_video media_kit_libs_video file_selector shared_preferences
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mon-lecteur-apk
+          path: mon_lecteur/build/app/outputs/flutter-apk/app-release.apk
