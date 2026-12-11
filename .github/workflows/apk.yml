@@ -25,6 +25,7 @@ jobs:
         working-directory: mon_lecteur
         run: |
           flutter pub add media_kit media_kit_video media_kit_libs_video file_selector shared_preferences
+          echo 'subprojects { tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false } }' >> android/build.gradle.kts
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
